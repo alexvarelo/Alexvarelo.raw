@@ -1,4 +1,4 @@
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { archivo, jetbrains } from "./fonts";
 import "./globals.css";
 import "@/styles/avr.css";
 import "@/styles/journal.css";
@@ -13,17 +13,6 @@ import QueryProvider from "@/contexts/ReactQueryContext";
 import { SiteHeader } from "@/components/ds/SiteHeader";
 import { SiteFooter } from "@/components/ds/SiteFooter";
 import { PageContainer } from "@/components/ds/PageContainer";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-archivo",
-});
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
-});
 
 export default function RootLayout({
   children,

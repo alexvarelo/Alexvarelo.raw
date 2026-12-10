@@ -4,33 +4,29 @@ import { AvailableApis } from "@/apis/apis";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { Roboto } from "next/font/google";
+import type { Collection, Photo } from "@/apis/generated/model";
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-  display: "swap",
-});
+// The generated type marks urls as optional, but Unsplash always sends them
+type PhotoWithUrls = Photo & { urls: { regular: string } };
 
 // You can replace this with your actual Atomic collection ID
 const ATOMIC_COLLECTION_ID = "NRq5QlrXz0g";
 
 export default function AtomicPage() {
-  const [collection, setCollection] = useState<any>(null);
-  const [photos, setPhotos] = useState<any[]>([]);
+  const [collection, setCollection] = useState<Collection | null>(null);
+  const [photos, setPhotos] = useState<PhotoWithUrls[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
-      const collectionData = await AvailableApis.fetchCollection(
-        ATOMIC_COLLECTION_ID
-      );
+      const collectionData =
+        await AvailableApis.fetchCollection(ATOMIC_COLLECTION_ID);
       const photosData = await AvailableApis.fetchCollectionPhotos(
         ATOMIC_COLLECTION_ID,
-        { page: 1, resultsPerPage: 30 }
+        { page: 1, resultsPerPage: 30 },
       );
 
       setCollection(collectionData);
-      setPhotos(photosData);
+      setPhotos(photosData as PhotoWithUrls[]);
     };
 
     fetchData();
@@ -41,7 +37,7 @@ export default function AtomicPage() {
   }
 
   // Group photos into spreads of 2-3 images
-  const createSpreads = (photos: any[]) => {
+  const createSpreads = (photos: PhotoWithUrls[]) => {
     const spreads = [];
     for (let i = 0; i < photos.length; i += 3) {
       spreads.push(photos.slice(i, i + 3));
