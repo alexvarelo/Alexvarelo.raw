@@ -1,0 +1,358 @@
+/* ---------- Footer scene: Alex taking photos among wind turbines ---------- */
+.ft {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 72px;
+}
+/* Every height is a multiple of --v: it follows the width, within sensible limits */
+.ft-scene {
+  --v: clamp(9px, 1cqw, 16px);
+  position: relative;
+  height: calc(var(--v) * 33);
+}
+.ft-hill {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  width: max(100%, 900px);
+  height: calc(var(--v) * 17.4);
+}
+.ft-hill img {
+  max-width: none;
+}
+
+/* The canvas reaches above the hill for the tallest blades (see `headroom` in grass.ts) */
+.ft-grass {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 100%;
+  height: calc(100% / 0.88);
+}
+.ft-grass--front {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ft-turbine {
+  position: absolute;
+  left: var(--x);
+  bottom: calc(var(--v) * var(--b));
+  height: calc(var(--v) * var(--h));
+  aspect-ratio: 125 / 926;
+  translate: -50%;
+}
+.ft-turbine > img:first-child {
+  display: block;
+  height: 100%;
+}
+.ft-rotor {
+  position: absolute;
+  left: 50%;
+  top: 4.5%;
+  width: calc(var(--v) * var(--h) * 1.02);
+  translate: -49.95% -55%;
+  transform-origin: 49.95% 55%;
+  animation: ft-spin var(--t) linear infinite;
+}
+.ft-turbine--a {
+  --x: 7%;
+  --h: 4.6;
+  --b: 13;
+  --t: 11s;
+}
+.ft-turbine--b {
+  --x: 27%;
+  --h: 8.6;
+  --b: 14.6;
+  --t: 9s;
+}
+.ft-turbine--c {
+  --x: 74%;
+  --h: 13.5;
+  --b: 12.3;
+  --t: 14s;
+}
+@keyframes ft-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ft-pine {
+  position: absolute;
+  z-index: 1;
+  left: var(--x);
+  bottom: calc(var(--v) * var(--b));
+  height: calc(var(--v) * var(--h));
+  translate: -38%;
+  transform-origin: 38% 100%;
+  animation: ft-sway 4.6s ease-in-out infinite alternate;
+}
+.ft-pine--a {
+  --x: 15.5%;
+  --h: 6.6;
+  --b: 13.5;
+}
+.ft-pine--b {
+  --x: 21.2%;
+  --h: 4.8;
+  --b: 14.4;
+  animation-duration: 5.4s;
+}
+@keyframes ft-sway {
+  from {
+    transform: skewX(-1.2deg);
+  }
+  45% {
+    transform: skewX(1.6deg);
+  }
+  to {
+    transform: skewX(0.2deg);
+  }
+}
+
+.ft-alex {
+  position: absolute;
+  z-index: 3;
+  left: 46.4%;
+  bottom: calc(var(--v) * 10);
+  height: calc(var(--v) * 7.4);
+  aspect-ratio: 312 / 1024;
+  translate: -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* A finger-sized target around a small figure */
+.ft-alex::after {
+  content: "";
+  position: absolute;
+  inset: -12px -22px;
+}
+.ft-alex:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 8px;
+  border-radius: 4px;
+}
+.ft-alex img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ft-flash {
+  position: absolute;
+  right: 2%;
+  top: 10%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 30px 18px #fff;
+  opacity: 0;
+}
+.ft-flash[data-on] {
+  animation: ft-flash 0.35s;
+}
+@keyframes ft-flash {
+  20% {
+    opacity: 1;
+  }
+}
+
+.ft-print {
+  position: absolute;
+  z-index: 5;
+  left: 52%;
+  bottom: calc(var(--v) * 12.6);
+  width: calc(var(--v) * 7);
+  padding: calc(var(--v) * 0.4) calc(var(--v) * 0.4) calc(var(--v) * 1.4);
+  background: #fffdf7;
+  border: 1.5px solid #3a3a3a;
+  border-radius: 3px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-60px, 20px) scale(0.15) rotate(-25deg);
+}
+.ft-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.ft-print[data-on],
+.avr-shell a.ft-print[data-on]:hover {
+  opacity: 1;
+  pointer-events: auto;
+  transform: rotate(5deg);
+  transition:
+    transform 0.7s cubic-bezier(0.2, 1.2, 0.4, 1),
+    opacity 0.3s;
+}
+.avr-shell a.ft-print[data-on]:hover {
+  transform: rotate(2deg) scale(1.05);
+}
+
+/* "Click me", with an arrow to the photographer */
+.ft-hint {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: calc(100% + var(--v) * 1.5);
+  font: 600 15px/1.3 var(--font-sans);
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.ft-hint svg {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 8px;
+  width: 34px;
+  height: 44px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ft-info {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr 1fr 1fr;
+  gap: 34px 32px;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+.ft-info h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.5vw, 50px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.ft-info p {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+.ft-info h3 {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.ft-info ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ft-info li,
+.ft-info a {
+  color: inherit;
+  text-decoration: none;
+}
+.ft-info li {
+  padding: 4px 0;
+}
+
+/* Written on the grass */
+.ft-legal {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0 var(--page-gutter) 20px;
+  text-align: center;
+  font: 400 13px/1.4 var(--font-sans);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(20, 32, 8, 0.85);
+}
+
+[data-theme="business"] :is(.ft-turbine, .ft-pine) {
+  filter: brightness(0.62) saturate(0.85);
+}
+[data-theme="business"] .ft-alex img {
+  filter: brightness(0.82);
+}
+
+/* Phones see the middle of the hill, so everything gathers there */
+@media (max-width: 700px) {
+  .ft-info {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 28px 14px;
+  }
+  .ft-info__lead {
+    grid-column: 1 / -1;
+  }
+  .ft-info li {
+    padding: 7px 0;
+  }
+  /* The sky is full of pines here: the hint goes on the grass, beside him */
+  .ft-hint {
+    right: auto;
+    left: calc(100% + 50px);
+    bottom: 12%;
+    text-align: left;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(20, 32, 8, 0.85);
+  }
+  .ft-hint svg {
+    left: -40px;
+    top: -4px;
+    transform: rotate(90deg);
+    filter: drop-shadow(0 1px 2px rgba(20, 32, 8, 0.7));
+  }
+  /* The print lands on that same spot */
+  .ft-hint[data-again] {
+    display: none;
+  }
+  .ft-turbine--a {
+    --x: 31%;
+    --b: 15.5;
+  }
+  .ft-turbine--b {
+    --x: 38.5%;
+    --b: 16;
+    --h: 7;
+  }
+  .ft-turbine--c {
+    --x: 63.5%;
+    --b: 13.8;
+    --h: 12;
+  }
+  .ft-pine--a {
+    --x: 34.5%;
+    --b: 15.8;
+  }
+  .ft-pine--b {
+    --x: 43%;
+    --b: 16.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-rotor,
+  .ft-pine,
+  .ft-flash[data-on] {
+    animation: none;
+  }
+  .ft-print[data-on] {
+    transition: opacity 0.3s;
+  }
+}
