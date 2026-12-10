@@ -1,0 +1,1014 @@
+/*
+ * Journeys journal: the book (.jb), its small-screen version (.jb-stack) and the series wall (.js).
+ * Pages are drawn at 560 x 683 and scaled as a whole, so sizes inside .jb-face are design units.
+ */
+.jb-root {
+  --table: #cecfcf;
+  --paper: #f6f5f1;
+  --ink: #16181a;
+  --cloth: #171717;
+  --cloth-text: #f1eee7;
+  --on-table: #16181a;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: var(--font-book), Georgia, serif;
+  font-size: 15px;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme="business"] .jb-root {
+  --table: #0c0c0d;
+  --paper: #e9e7e0;
+  --cloth: #26272a;
+  --on-table: #f1eee7;
+}
+.avr-shell:has(.jb-root) {
+  background: #cecfcf;
+}
+[data-theme="business"] .avr-shell:has(.jb-root) {
+  background: #0c0c0d;
+}
+.avr-page:has(.jb-root) {
+  max-width: none;
+}
+/* The stage starts under the floating header */
+.avr-header-spacer:has(+ .avr-page .jb-root) {
+  display: none;
+}
+/* Fade only: a transform here would offset the sticky stage */
+.avr-enter > .jb-root {
+  animation-name: jb-fade;
+}
+@keyframes jb-fade {
+  from {
+    opacity: 0;
+  }
+}
+.jb-root :where(h1, h2, p, figure, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+.jb-root :where(h1, h2) {
+  font-size: 26px;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.jb-root button {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jb-root a {
+  color: inherit;
+  text-decoration: none;
+}
+.avr-shell .jb-root a:hover {
+  opacity: 1;
+}
+.jb-root :is(a, button):focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: 3px;
+}
+.jb-root img {
+  display: block;
+  max-width: none;
+}
+.jb-root .jb-caps {
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.jb-dim {
+  opacity: 0.58;
+}
+.jb-dim span {
+  margin-left: 9px;
+}
+.jb-grow {
+  flex: 1;
+}
+.jb-root .jb-link {
+  display: inline-block;
+  padding-bottom: 3px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.45s var(--ease-out);
+}
+.jb-root .jb-link:hover,
+.jb-root a:hover .jb-link {
+  background-size:
+    100% 2px,
+    100% 1px;
+}
+.jb-empty {
+  min-height: 80vh;
+  display: grid;
+  place-items: center;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--on-table);
+  font-size: 20px;
+}
+
+/* ---------- The book ---------- */
+.jb {
+  display: none;
+  position: relative;
+  /* one screen, plus 0.9 of a screen per leaf (STEP in Book.tsx) */
+  height: calc(100vh + var(--leaves) * 90vh);
+}
+@media (min-width: 1000px) and (min-height: 480px) {
+  .jb {
+    display: block;
+  }
+  .jb-stack {
+    display: none;
+  }
+}
+.jb-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  --top: calc(50vh - var(--h) / 2);
+}
+.jb-leaf {
+  display: contents;
+}
+.jb-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 560px;
+  height: 683px;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.jb-page--strip {
+  visibility: hidden;
+  pointer-events: none;
+}
+.jb-face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+}
+.jb-paper {
+  background: var(--grain), var(--paper);
+  overflow: hidden;
+}
+.jb-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.jb-paper--r::after {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 26, 30, 0.2),
+    rgba(22, 26, 30, 0.05) 2.5%,
+    transparent 8%
+  );
+}
+.jb-paper--l::after {
+  background: linear-gradient(
+    270deg,
+    rgba(22, 26, 30, 0.2),
+    rgba(22, 26, 30, 0.05) 2.5%,
+    transparent 8%
+  );
+}
+
+/* Shadow of the leaf in the air on the page below, and the dip of the paper as it bends */
+.jb-shade,
+.jb-bow {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.jb-shade {
+  opacity: calc(var(--shade, 0) * 0.42);
+}
+.jb-shade--r {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 20, 24, 0.9),
+    rgba(16, 20, 24, 0.5) var(--reach, 0%),
+    transparent calc(var(--reach, 0%) + 14%)
+  );
+}
+.jb-shade--l {
+  background: linear-gradient(
+    270deg,
+    rgba(16, 20, 24, 0.9),
+    rgba(16, 20, 24, 0.5) var(--reach, 0%),
+    transparent calc(var(--reach, 0%) + 14%)
+  );
+}
+.jb-bow {
+  opacity: var(--bow, 0);
+}
+.jb-bow--r {
+  background: linear-gradient(90deg, transparent, rgba(20, 24, 28, 0.16));
+}
+.jb-bow--l {
+  background: linear-gradient(270deg, transparent, rgba(20, 24, 28, 0.16));
+}
+
+/* Boards */
+.jb-cloth {
+  background:
+    var(--grain),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.022) 0 1px,
+      transparent 1px 2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.06) 0 1px,
+      rgba(255, 255, 255, 0.02) 1px 3px
+    ),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.1),
+      transparent 42%,
+      rgba(0, 0, 0, 0.16)
+    ),
+    var(--cloth);
+  color: var(--cloth-text);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.25);
+}
+.jb-cloth--charcoal {
+  --cloth: #3b3b3b;
+}
+.jb-cloth--ochre {
+  --cloth: #b08a4e;
+}
+/* Groove along the spine */
+.jb-cloth::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3.4%;
+  width: 7px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.42),
+    rgba(0, 0, 0, 0.14) 45%,
+    rgba(255, 255, 255, 0.09) 72%,
+    transparent
+  );
+}
+.jb-stage .jb-cloth {
+  /* the boards stick out 14px past the pages, 5px above and below */
+  inset: -5px -14px -5px 0;
+  padding: 66px 66px 0 80px;
+}
+.jb-stage .jb-cloth--back {
+  inset: -5px 0 -5px -14px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.jb-cloth--back::after {
+  left: auto;
+  right: 3.4%;
+  scale: -1 1;
+}
+.jb-cloth__window {
+  height: 520px;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.jb-cloth__window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jb-cloth__title {
+  padding-top: 18px;
+  text-align: right;
+}
+.jb-cloth__title span {
+  display: block;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.jb-cloth small {
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+/* Inside of the boards: the first left page and the last right page carry the cloth rim */
+.jb-leaf:has(.jb-cloth:not(.jb-cloth--back)) .jb-paper {
+  box-shadow: -9px 0 0 5px var(--cloth);
+  overflow: visible;
+}
+.jb-leaf:has(.jb-cloth--back) .jb-paper {
+  box-shadow: 9px 0 0 5px var(--cloth);
+  overflow: visible;
+}
+
+.jb-stage::before,
+.jb-stage::after {
+  /* Edges of the pages stacked on each side */
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: var(--top);
+  height: var(--h);
+  background: repeating-linear-gradient(90deg, #f0eee8 0 1px, #bdbab1 1px 2px);
+}
+.jb-stage::before {
+  left: calc(var(--x) - var(--w) - var(--thick-l));
+  width: var(--thick-l);
+}
+.jb-stage::after {
+  left: calc(var(--x) + var(--w));
+  width: var(--thick-r);
+}
+.jb-shadow {
+  position: absolute;
+  top: var(--top);
+  width: var(--w);
+  height: var(--h);
+  box-shadow:
+    0 34px 50px -18px rgba(24, 30, 36, 0.5),
+    0 4px 14px rgba(24, 30, 36, 0.22);
+}
+.jb-shadow--l {
+  left: calc(var(--x) - var(--w));
+  opacity: calc(var(--open-l) * var(--open-l));
+}
+.jb-shadow--r {
+  left: var(--x);
+  opacity: calc(var(--open-r) * var(--open-r));
+}
+/* Joins the two boards where the book lies open */
+.jb-spine {
+  position: absolute;
+  left: calc(var(--x) - 8px);
+  top: calc(var(--top) - 5px * var(--h-unit, 1));
+  width: 16px;
+  height: calc(var(--h) + 10px * var(--h-unit, 1));
+  background: var(--cloth);
+  opacity: var(--spine, 0);
+}
+.jb-ribbon {
+  position: absolute;
+  left: calc(var(--x) - 4px);
+  top: calc(50vh + var(--h) / 2);
+  width: 9px;
+  height: 27px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent 60%),
+    var(--cloth);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  transform-origin: 50% 0;
+  rotate: var(--sway, 0deg);
+  opacity: calc(var(--open-l) * var(--open-r));
+}
+/* Outer margin of each page turns it */
+.jb-stage .jb-turn {
+  position: absolute;
+  z-index: 9999;
+  top: var(--top);
+  width: 34px;
+  height: var(--h);
+}
+.jb-stage .jb-turn--l {
+  left: calc(var(--x) - var(--w));
+  cursor: w-resize;
+}
+.jb-stage .jb-turn--r {
+  left: calc(var(--x) + var(--w) - 34px);
+  cursor: e-resize;
+}
+.jb-turn:disabled {
+  display: none;
+}
+
+/* ---------- What is printed ---------- */
+.jb-folio {
+  position: absolute;
+  z-index: 5;
+  top: 20px;
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 15px;
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+.jb-folio--l {
+  left: 45px;
+}
+.jb-folio--r {
+  right: 45px;
+  flex-direction: row-reverse;
+}
+.jb-text {
+  position: absolute;
+  inset: 0;
+  padding: 50px 45px 46px;
+  display: flex;
+  flex-direction: column;
+}
+.jb-text--opener {
+  padding-top: 70px;
+}
+.jb-text--opener h2 {
+  margin-bottom: 10px;
+}
+.jb-measure {
+  max-width: 400px;
+}
+.jb-text h1 + .jb-measure {
+  margin-top: 22px;
+}
+.jb-links {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.jb-text--index .jb-rows {
+  margin-top: 26px;
+}
+.jb-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto 40px 26px;
+  align-items: center;
+  column-gap: 18px;
+  height: 55px;
+  border-top: 1px solid rgba(22, 24, 26, 0.16);
+}
+.jb-row__thumb {
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+}
+.jb-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s var(--ease-out);
+}
+.jb-row:hover .jb-row__thumb img {
+  scale: 1.12;
+}
+.jb-row__title {
+  transition: translate 0.45s var(--ease-out);
+}
+.jb-row:hover .jb-row__title {
+  translate: 6px 0;
+}
+.jb-row__meta {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.58;
+  text-align: right;
+  white-space: nowrap;
+}
+.jb-row__page {
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.jb-root figcaption,
+.jb-across p {
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  text-wrap: balance;
+}
+.jb-figure {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.jb-figure img {
+  width: 100%;
+  height: auto;
+}
+.jb-figure figcaption {
+  margin-top: 8px;
+  max-width: 400px;
+}
+.jb-figure--low {
+  left: 45px;
+  top: auto;
+  bottom: 45px;
+  translate: none;
+  width: 300px;
+}
+.jb-figure--low img {
+  max-height: 420px;
+  object-fit: cover;
+}
+.jb-figure--small {
+  left: 78px;
+  top: 82px;
+  translate: none;
+}
+.jb-bleed,
+.jb-bleed img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jb-grid,
+.jb-pair {
+  position: absolute;
+  left: 50px;
+  right: 50px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.jb-grid {
+  top: 68px;
+}
+.jb-grid img {
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+}
+.jb-pair {
+  top: 50%;
+  translate: 0 -50%;
+}
+.jb-pair img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+/* One picture over both pages: each half shows its side of it */
+.jb-across {
+  position: absolute;
+  top: 48%;
+  width: 445px;
+  max-height: 560px;
+  translate: 0 -50%;
+}
+.jb-across--l {
+  right: 0;
+}
+.jb-across--r {
+  left: 0;
+}
+/* The image is twice as wide as the half that shows it */
+.jb-across img {
+  width: 200%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 50% 0 0);
+}
+.jb-across--r img {
+  margin-left: -100%;
+  clip-path: inset(0 0 0 50%);
+}
+.jb-across p {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  max-width: 360px;
+  text-align: right;
+}
+.jb-plate-link {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.jb-plate-link span {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 11px;
+  line-height: 15px;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+.jb-plate-link:hover span,
+.jb-plate-link:focus-visible span {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- Small screens: books on a table ---------- */
+.jb-stack {
+  padding: 92px 0 72px;
+  color: var(--on-table);
+  overflow-x: clip;
+}
+.jb-stack__cover,
+.jb-copy {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 56px);
+  max-width: 440px;
+  margin: 0 auto;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 28px 36px -16px rgba(24, 30, 36, 0.5),
+    0 2px 3px rgba(24, 30, 36, 0.28);
+}
+.jb-stack__cover {
+  rotate: -0.35deg;
+  padding: 13% 13% 9% 14%;
+}
+.jb-stack__cover .jb-cloth__window {
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+.jb-stack__cover .jb-cloth__title {
+  padding-top: 40px;
+}
+.jb-stack__text {
+  box-sizing: border-box;
+  max-width: 472px;
+  margin: 0 auto;
+  padding: 32px 30px 0;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.jb-stack__sheet {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 520px;
+  margin: 56px auto 0;
+  padding: 36px 24px 26px;
+  rotate: -0.4deg;
+  color: var(--ink);
+  background: var(--grain), var(--paper);
+  box-shadow:
+    0 24px 34px -18px rgba(24, 30, 36, 0.45),
+    0 1px 3px rgba(24, 30, 36, 0.2);
+}
+.jb-stack__sheet .jb-rows {
+  margin-top: 24px;
+}
+.jb-stack__sheet .jb-row {
+  grid-template-columns: 40px 1fr auto 32px;
+  column-gap: 14px;
+  height: 56px;
+}
+.jb-stack section {
+  padding-top: 76px;
+  scroll-margin-top: 10px;
+}
+.jb-copy {
+  aspect-ratio: 4 / 5;
+}
+.jb-copy__window {
+  position: absolute;
+  inset: 9% 9% 19% 15%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.jb-copy__window img {
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.jb-copy__title {
+  position: absolute;
+  inset: auto 9% 7.5% 15%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cloth) 55%, #fff);
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.jb-cloth--ochre .jb-copy__title {
+  color: color-mix(in srgb, var(--cloth) 45%, #000);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ---------- Series wall ---------- */
+.js {
+  position: relative;
+  color: var(--on-table);
+}
+.js-intro,
+.js-index,
+.js-plate,
+.js-next {
+  box-sizing: border-box;
+}
+.js-intro .jb-dim {
+  margin-top: 12px;
+}
+.js-mini {
+  position: relative;
+  width: 152px;
+  aspect-ratio: 560 / 683;
+  margin-top: 14px;
+  box-shadow: 0 10px 18px -8px rgba(24, 30, 36, 0.5);
+}
+.js-mini::after {
+  width: 2px;
+}
+.js-mini span {
+  position: absolute;
+  inset: 9% 11% 17% 15%;
+}
+.js-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.js-lead {
+  max-width: 520px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.js-intro dl {
+  display: grid;
+  grid-template-columns: 126px 1fr;
+  row-gap: 1px;
+}
+.js-intro dt {
+  opacity: 0.58;
+}
+.js-intro dd a:hover {
+  text-decoration: underline;
+}
+.jb-root .js-index h2 {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.js-index h2 span {
+  margin-left: 10px;
+  opacity: 0.58;
+}
+.js-index ol {
+  list-style: none;
+  display: grid;
+}
+.jb-root .js-index button {
+  display: block;
+}
+.js-index__thumb {
+  display: block;
+  overflow: hidden;
+}
+.js-index__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s var(--ease-out);
+}
+.js-index button:hover img {
+  scale: 1.06;
+}
+.js-index__label,
+.js-plate figcaption {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.js-index__label b,
+.js-plate b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.js-index__label span {
+  opacity: 0.62;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.js-index__label {
+  margin-top: 8px;
+}
+.js-plate figcaption {
+  margin-top: 12px;
+}
+.js-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.js-next .jb-dim {
+  margin-top: 24px;
+}
+.js-next h2 {
+  margin: 6px 0 14px;
+}
+.js-next > a {
+  display: block;
+  width: fit-content;
+}
+.js-back {
+  margin-top: 40px;
+}
+.js-bar {
+  display: none;
+}
+
+@media (min-width: 1000px) and (min-height: 480px) {
+  .js-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .js-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+  }
+  .js-intro,
+  .js-index,
+  .js-next {
+    margin-top: 96px;
+    height: calc(100vh - 96px - 112px);
+  }
+  .js-intro {
+    width: 51vw;
+    padding: 0 48px;
+    display: flex;
+    flex-direction: column;
+  }
+  .js-lead {
+    margin: auto 0;
+  }
+  .js-intro dl {
+    margin-top: auto;
+  }
+  .js-lead + dl {
+    margin-top: 0;
+  }
+  .js-index {
+    padding: 0 48px 0 40px;
+    border-left: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    display: flex;
+    flex-direction: column;
+  }
+  .js-index ol {
+    flex: 1;
+    margin-top: 18px;
+    grid-template-columns: repeat(var(--cols), 156px);
+    grid-auto-rows: minmax(0, 1fr);
+    max-height: 660px;
+    column-gap: 24px;
+  }
+  .js-index__thumb {
+    height: calc((min(100vh - 250px, 660px)) / 4 - 58px);
+    max-width: 150px;
+  }
+  .js-plate {
+    align-self: flex-end;
+    margin: 0 0 96px 72px;
+    width: calc(var(--ph) * 1vh * var(--ratio));
+    max-width: 80vw;
+  }
+  .js-plate:first-of-type {
+    margin-left: 160px;
+  }
+  .js-plate a {
+    display: block;
+    aspect-ratio: var(--ratio);
+  }
+  .js-plate figcaption {
+    height: 33px;
+    overflow: hidden;
+  }
+  .js-next {
+    width: 46vw;
+    margin-left: 160px;
+    padding: 0 48px 0 40px;
+    border-left: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .js-bar {
+    position: absolute;
+    inset: auto 48px 22px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .js-bar > button {
+    justify-self: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .js-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+  }
+  .js-strip button {
+    height: 18px;
+    opacity: 0.4;
+    transition:
+      height 0.35s var(--ease-out),
+      opacity 0.35s;
+  }
+  .js-strip button:hover {
+    opacity: 0.8;
+  }
+  .js-strip button[aria-current="true"] {
+    height: 28px;
+    opacity: 1;
+  }
+  .js-strip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+@media (max-width: 999px), (max-height: 479px) {
+  .js {
+    padding: 96px 20px 72px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .js-lead,
+  .js-intro dl {
+    margin-top: 28px;
+  }
+  .js-index {
+    margin-top: 44px;
+    padding-top: 22px;
+    border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  }
+  .js-index ol {
+    margin-top: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+  .js-index__thumb {
+    height: 84px;
+    max-width: 100%;
+  }
+  .js-index__label span {
+    -webkit-line-clamp: 3;
+  }
+  .js-plate {
+    margin-top: 52px;
+  }
+  .js-plate a {
+    display: block;
+    aspect-ratio: var(--ratio);
+  }
+  .js-next {
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  }
+}

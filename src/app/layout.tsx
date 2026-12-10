@@ -1,6 +1,7 @@
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "@/styles/avr.css";
+import "@/styles/journal.css";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import ClientThemeWrapper from "@/contexts/CliehtThemeWrapper";
 import { ImageNavigationProvider } from "@/contexts/ImageNavigationContext";
@@ -9,7 +10,6 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { APP_CONFIG } from "@/constants/app";
 import { Analytics } from "@vercel/analytics/react";
 import QueryProvider from "@/contexts/ReactQueryContext";
-import LayoutVisibility from "@/components/LayoutVisibility";
 import { SiteHeader } from "@/components/ds/SiteHeader";
 import { SiteFooter } from "@/components/ds/SiteFooter";
 import { PageContainer } from "@/components/ds/PageContainer";
@@ -45,13 +45,8 @@ export default function RootLayout({
                 <ClientThemeWrapper>
                   <ImageNavigationProvider>
                     <div className="avr-shell">
-                      <LayoutVisibility hideOn={["/collections/"]}>
-                        <SiteHeader />
-                        <PageContainer>{children}</PageContainer>
-                      </LayoutVisibility>
-                      <LayoutVisibility showOnlyOn={["/collections/"]}>
-                        {children}
-                      </LayoutVisibility>
+                      <SiteHeader />
+                      <PageContainer>{children}</PageContainer>
                       <SiteFooter />
                     </div>
                   </ImageNavigationProvider>
