@@ -32,14 +32,17 @@ const SHADES: Shade[] = [
   { x: 0.212, depth: 0.04, size: 0.2 },
   { ...FEET, size: 0.15 },
 ];
-const SHADES_SMALL: Shade[] = [
-  { x: 0.31, depth: 0.03, size: 0.1 },
-  { x: 0.385, depth: 0.03, size: 0.14 },
-  { x: 0.635, depth: 0.04, size: 0.22 },
-  { x: 0.345, depth: 0.04, size: 0.22 },
-  { x: 0.43, depth: 0.04, size: 0.18 },
-  { ...FEET, size: 0.15 },
-];
+/** On phones things are placed against the screen width (see footer.css), and so are shadows. */
+const smallShades = (screen: number, hill: number): Shade[] => {
+  const at = (cqw: number) => 0.5 + (cqw / 100) * (screen / hill);
+  return [
+    { x: at(-32), depth: 0.03, size: 0.18 },
+    { x: at(32), depth: 0.04, size: 0.22 },
+    { x: at(-16), depth: 0.04, size: 0.2 },
+    { x: at(9), depth: 0.04, size: 0.14 },
+    { ...FEET, size: 0.15 },
+  ];
+};
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -83,14 +86,16 @@ export function FooterScene() {
       if (!raf && visible) raf = requestAnimationFrame(tick);
     };
     const paint = () => {
-      const now = `${hill.clientWidth}x${hill.clientHeight}`;
+      const now = `${hill.parentElement!.clientWidth}:${hill.clientWidth}x${hill.clientHeight}`;
       if (!visible || !hill.clientWidth || now === size) return;
       size = now;
       draw = createMeadow({
         back,
         front,
         feet: FEET,
-        shades: small.matches ? SHADES_SMALL : SHADES,
+        shades: small.matches
+          ? smallShades(hill.parentElement!.clientWidth, hill.clientWidth)
+          : SHADES,
         dark,
       });
       draw(performance.now());
@@ -109,6 +114,7 @@ export function FooterScene() {
     seen.observe(hill);
     const resized = new ResizeObserver(paint);
     resized.observe(hill);
+    resized.observe(hill.parentElement!);
     still.addEventListener("change", wake);
     return () => {
       seen.disconnect();

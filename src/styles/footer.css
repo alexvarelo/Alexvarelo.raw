@@ -323,27 +323,30 @@
   .ft-hint[data-again] {
     display: none;
   }
+  /* Two turbines, one at each side, placed against the screen width so they never
+     crowd each other. The distant one is left out. */
   .ft-turbine--a {
-    --x: 31%;
-    --b: 15.5;
+    display: none;
   }
   .ft-turbine--b {
-    --x: 38.5%;
-    --b: 16;
-    --h: 7;
+    --x: calc(50% - 32cqw);
+    --b: 15.3;
+    --h: 10;
   }
   .ft-turbine--c {
-    --x: 63.5%;
+    --x: calc(50% + 32cqw);
     --b: 13.8;
-    --h: 12;
+    --h: 13;
   }
   .ft-pine--a {
-    --x: 34.5%;
-    --b: 15.8;
+    --x: calc(50% - 16cqw);
+    --b: 15.9;
+    --h: 5;
   }
   .ft-pine--b {
-    --x: 43%;
-    --b: 16.2;
+    --x: calc(50% + 9cqw);
+    --b: 16;
+    --h: 3.6;
   }
 }
 @media (prefers-reduced-motion: reduce) {

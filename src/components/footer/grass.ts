@@ -144,7 +144,7 @@ export function createMeadow({ back, front, feet, shades, dark }: Options) {
   paint.beginPath();
   paint.moveTo(0, H);
   for (let i = 0; i <= 120; i++) {
-    paint.lineTo((i / 120) * W, crest(i / 120) * H + 2);
+    paint.lineTo((i / 120) * W, crest(i / 120) * H - 1);
   }
   paint.lineTo(W, H);
   paint.fill();
