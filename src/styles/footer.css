@@ -55,6 +55,9 @@
   left: 50%;
   top: 4.5%;
   width: calc(var(--v) * var(--h) * 1.02);
+  /* Square from the first paint: the turning point is a % of the height, and Safari
+     keeps a wrong one if the image arrives after the animation has started */
+  aspect-ratio: 1;
   translate: -49.95% -55%;
   transform-origin: 49.95% 55%;
   animation: ft-spin var(--t) linear infinite;
@@ -89,6 +92,7 @@
   left: var(--x);
   bottom: calc(var(--v) * var(--b));
   height: calc(var(--v) * var(--h));
+  aspect-ratio: 646 / 817;
   translate: -38%;
   transform-origin: 38% 100%;
   animation: ft-sway 4.6s ease-in-out infinite alternate;

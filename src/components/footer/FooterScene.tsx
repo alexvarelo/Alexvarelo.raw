@@ -161,7 +161,8 @@ export function FooterScene() {
                 className="ft-rotor"
                 src="/footer/rotor.webp"
                 alt=""
-                loading="lazy"
+                width={1024}
+                height={1024}
               />
             </div>
           ))}
