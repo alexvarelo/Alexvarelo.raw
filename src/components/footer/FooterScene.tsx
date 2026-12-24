@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import { ThemeContext } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { createMeadow, type Shade } from "./grass";
+import { crest, createMeadow, type Shade } from "./grass";
 
 /** Photos that come out of the camera. Fixed, so the footer never spends Unsplash API requests. */
 const SHOTS = [
@@ -24,6 +24,12 @@ const PINES = ["a", "b"];
 
 const FEET = { x: 0.464, depth: 0.348 };
 const SMALL = "(max-width: 700px)";
+
+/** The walk on scroll: how far across the hill, over how many px of scroll. */
+const WALK = { to: 0.69, scroll: 620, maxSpeed: 300 };
+const FRAMES = 12;
+/** Ground covered by one full stride, as a share of his height. */
+const STRIDE = 0.62;
 const SHADES: Shade[] = [
   { x: 0.07, depth: 0.03, size: 0.1 },
   { x: 0.27, depth: 0.03, size: 0.16 },
@@ -46,12 +52,18 @@ const smallShades = (screen: number, hill: number): Shade[] => {
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-export function FooterScene() {
+/**
+ * The meadow, with Alex taking photos in it. With `walk`, he crosses the hill as the page
+ * scrolls, and walks back when it goes up (not on phones, nor with reduced motion).
+ */
+export function FooterScene({ walk = false }: { walk?: boolean }) {
   const { theme } = useContext(ThemeContext);
   const { t } = useLanguage();
   const hillRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
+  const alexRef = useRef<HTMLButtonElement>(null);
+  const spriteRef = useRef<HTMLSpanElement>(null);
   const busy = useRef(false);
   const next = useRef(0);
   const [pose, setPose] = useState(0);
@@ -72,13 +84,45 @@ export function FooterScene() {
     let last = 0;
     let visible = false;
     let size = "";
+    let at = FEET.x;
+    let stride = 0;
+    let before = 0;
+    const walks = () => walk && !small.matches && !still.matches;
+
+    /** One step of the walk. Returns whether he is on the move. */
+    const step = (time: number) => {
+      const seconds = Math.min((time - before) / 1000, 0.05);
+      before = time;
+      const alex = alexRef.current!;
+      const sprite = spriteRef.current!;
+      const share = Math.min(Math.max(window.scrollY / WALK.scroll, 0), 1);
+      const target = walks() ? FEET.x + (WALK.to - FEET.x) * share : FEET.x;
+      const gap = (target - at) * hill.clientWidth;
+      // He finishes the photo before walking on
+      const moving = Math.abs(gap) > 1 && !busy.current;
+      if (moving) {
+        const speed = Math.min(Math.abs(gap) * 5 + 40, WALK.maxSpeed);
+        const px = Math.sign(gap) * Math.min(speed * seconds, Math.abs(gap));
+        at += px / hill.clientWidth;
+        stride += Math.abs(px) / (alex.clientHeight * STRIDE);
+        const frame = Math.floor(stride * FRAMES) % FRAMES;
+        sprite.style.backgroundPositionX = `${(frame / (FRAMES - 1)) * 100}%`;
+        sprite.style.scale = gap < 0 ? "-1 1" : "1 1";
+        const down = (crest(at) - crest(FEET.x)) * (1 - FEET.depth);
+        hill.style.setProperty("--at", `${at * 100}%`);
+        hill.style.setProperty("--down", String(down));
+      }
+      alex.toggleAttribute("data-walking", moving);
+      return moving;
+    };
 
     const tick = (time: number) => {
       raf = 0;
+      if (walk) step(time);
       // Grass doesn't need more than 30 frames a second
       if (draw && time - last > 30) {
         last = time;
-        draw(time);
+        draw(time, at);
       }
       if (visible && !still.matches) raf = requestAnimationFrame(tick);
     };
@@ -95,10 +139,12 @@ export function FooterScene() {
         feet: FEET,
         shades: small.matches
           ? smallShades(hill.parentElement!.clientWidth, hill.clientWidth)
-          : SHADES,
+          : walk
+            ? SHADES.slice(0, -1) // his shadow goes with him (.ft-shadow)
+            : SHADES,
         dark,
       });
-      draw(performance.now());
+      draw(performance.now(), at);
       wake();
     };
 
@@ -122,7 +168,7 @@ export function FooterScene() {
       still.removeEventListener("change", wake);
       cancelAnimationFrame(raf);
     };
-  }, [dark]);
+  }, [dark, walk]);
 
   const shoot = async () => {
     if (busy.current) return;
@@ -177,7 +223,9 @@ export function FooterScene() {
           ))}
         </div>
         <canvas ref={backRef} className="ft-grass" aria-hidden="true" />
+        {walk && <span className="ft-shadow" aria-hidden="true" />}
         <button
+          ref={alexRef}
           type="button"
           className="ft-alex"
           aria-label={t.footerShoot}
@@ -192,6 +240,7 @@ export function FooterScene() {
               style={{ opacity: pose === i ? 1 : 0 }}
             />
           ))}
+          {walk && <span ref={spriteRef} className="ft-walk" />}
           <span className="ft-flash" data-on={flash || undefined} />
           <span className="ft-hint" data-again={shot !== null || undefined}>
             {hint[0]}

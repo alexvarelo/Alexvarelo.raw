@@ -3,6 +3,7 @@ import "./globals.css";
 import "@/styles/avr.css";
 import "@/styles/journal.css";
 import "@/styles/footer.css";
+import "@/styles/home.css";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import ClientThemeWrapper from "@/contexts/CliehtThemeWrapper";
 import { ImageNavigationProvider } from "@/contexts/ImageNavigationContext";

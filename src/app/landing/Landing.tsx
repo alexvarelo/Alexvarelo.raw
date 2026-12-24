@@ -11,19 +11,13 @@ import {
   useGetUserProfile,
   useGetUserStatistics,
 } from "@/apis/generated/unsplashApi";
-import { HeroReveal } from "./HeroReveal";
+import { Hero } from "./Hero";
+import { About } from "./About";
 import { Button } from "@/components/ds/core";
-import {
-  AboutCard,
-  DisciplineTile,
-  Highlight,
-  PhotoFrame,
-  Tint,
-} from "@/components/ds/content";
+import { PhotoFrame } from "@/components/ds/content";
 
 export const POPULAR_PAGE_SIZE = 12;
 
-const DISCIPLINE_TINTS: Tint[] = ["street", "video", "edit", "travel"];
 const FEATURED = [
   "wix",
   "wordpress",
@@ -80,7 +74,6 @@ const Landing: FC = () => {
 
   useEffect(() => {
     if (photos.length) setImageNavigation(photos);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photos]);
 
   useEffect(() => {
@@ -104,25 +97,12 @@ const Landing: FC = () => {
 
   return (
     <>
-      <HeroReveal />
+      <Hero />
 
-      <section className="avr-bento avr-section">
-        <AboutCard title={t.about} className="avr-bento__about" stats={stats}>
-          {t.bio1}
-          <Highlight>Galicia</Highlight>
-          {t.bio2}
-        </AboutCard>
-        {t.disciplines.map((title, i) => (
-          <DisciplineTile
-            key={i}
-            index={"0" + (i + 1)}
-            title={title}
-            tint={DISCIPLINE_TINTS[i]}
-            src={tileImages?.[i]?.urls?.regular}
-            href="/collections"
-          />
-        ))}
-      </section>
+      <About
+        stats={stats}
+        images={[0, 1, 2, 3].map((i) => tileImages?.[i]?.urls?.small)}
+      />
 
       <section className="avr-featured avr-section">
         <span className="avr-overline">{t.featured}</span>
@@ -130,7 +110,6 @@ const Landing: FC = () => {
           {/* Two copies of the list so the loop is seamless; the second is hidden from screen readers */}
           <div className="avr-featured__track">
             {[...FEATURED, ...FEATURED].map((logo, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={i}
                 src={`/${logo}.svg`}
@@ -176,7 +155,6 @@ const Landing: FC = () => {
                   aspectRatio: `${photo.width} / ${photo.height}`,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.urls?.regular}
                   alt={photo.alt_description ?? ""}

@@ -1,0 +1,493 @@
+/* ---------- Home hero: the hill rises over the title ---------- */
+/* The hero is as wide as the screen; this stops a scrollbar from adding a sideways scroll */
+.avr-shell:has(.avr-hero2) {
+  overflow-x: clip;
+}
+.avr-hero2 {
+  position: relative;
+  /* Its layers stay below the section that follows */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  min-height: calc(100svh - 88px);
+  /* Not `hidden`: that would stop the title from sticking */
+  overflow: clip;
+}
+.avr-hero2__text {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+.avr-hero2 .avr-hero {
+  padding-top: 24px;
+  padding-bottom: 28px;
+}
+/* Above the title, so the hill covers it */
+.avr-hero2__scene {
+  position: relative;
+  z-index: 2;
+  container-type: inline-size;
+  margin-top: auto;
+}
+
+@media (min-width: 701px) {
+  /* The page below starts as a sheet over the grass, instead of a straight cut */
+  .avr-hero2::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: auto 0 -1px;
+    height: 40px;
+    border-radius: 40px 40px 0 0;
+    background: var(--surface-page);
+  }
+  /* Overlaps by a hair: with fractional heights a line of the scene showed at the seam */
+  .avr-hero2 + * {
+    position: relative;
+    z-index: 1;
+    margin-top: -2px;
+    background: var(--surface-page);
+  }
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  /* Longer than the hero, so the title never gets pushed up before the hill covers it */
+  .avr-hero2__track {
+    margin-bottom: -100vh;
+  }
+  /* A real box: sticking ignores the padding of the parent */
+  .avr-hero2__track::after {
+    content: "";
+    display: block;
+    height: 100vh;
+  }
+  .avr-hero2__text {
+    position: sticky;
+    top: 88px;
+  }
+
+  /* The further away, the slower it rises: --lag is how much of the scroll it misses */
+  @supports (animation-timeline: scroll()) {
+    .avr-hero2 .ft-turbine {
+      --tx: -50%;
+      animation: avr-sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 800px;
+    }
+    .avr-hero2 .ft-pine {
+      animation:
+        ft-sway 4.6s ease-in-out infinite alternate,
+        avr-sink linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 800px;
+    }
+    .avr-hero2 .ft-turbine--a {
+      --lag: 0.6;
+    }
+    .avr-hero2 .ft-turbine--b {
+      --lag: 0.52;
+    }
+    .avr-hero2 .ft-turbine--c {
+      --lag: 0.45;
+    }
+    .avr-hero2 .ft-pine {
+      --tx: -38%;
+      --lag: 0.28;
+    }
+    /* Small text leaves first, so nothing crosses it */
+    .avr-hero2 :is(.avr-hero2__text .avr-hero__tag, .ft-hint) {
+      animation: avr-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 160px;
+    }
+  }
+}
+@keyframes avr-sink {
+  to {
+    translate: var(--tx) calc(var(--lag) * 800px);
+  }
+}
+/* One full turn of the cloud strip (2000 x 520, shown 215px tall) */
+@keyframes avr-drift {
+  from {
+    background-position:
+      -100px 6px,
+      0 0;
+  }
+  to {
+    background-position:
+      -927px 6px,
+      0 0;
+  }
+}
+@keyframes avr-drift-dark {
+  from {
+    background-position:
+      0 0,
+      -100px 6px,
+      0 0;
+  }
+  to {
+    background-position:
+      0 0,
+      -927px 6px,
+      0 0;
+  }
+}
+@keyframes avr-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Phones: the scene is a little vignette under the title, with a painted sky and soft,
+   uneven edges that melt into the page. Nothing moves on scroll. */
+@media (max-width: 700px) {
+  .avr-hero2 {
+    width: auto;
+    margin-left: 0;
+    min-height: 0;
+    overflow: visible;
+  }
+  .avr-hero2 .avr-hero {
+    padding-top: 40px;
+    padding-bottom: 0;
+  }
+  .avr-hero2__scene {
+    margin: 14px 2px 0;
+    padding-top: 40px;
+    overflow: hidden;
+    background:
+      url("/footer/clouds.webp") 0 6px / auto 215px repeat-x,
+      linear-gradient(#3f79c4, #8fb6e0 42%, #d6e6f3 66%);
+    animation: avr-drift 150s linear infinite;
+    mask: url("/footer/vignette.webp") center / 100% 100% no-repeat;
+  }
+  [data-theme="business"] .avr-hero2__scene {
+    background:
+      linear-gradient(rgba(9, 16, 38, 0.72), rgba(20, 34, 66, 0.6) 66%),
+      url("/footer/clouds.webp") 0 6px / auto 215px repeat-x,
+      linear-gradient(#1b3563, #3d5d8c 42%, #6f8bad 66%);
+    animation-name: avr-drift-dark;
+  }
+}
+
+/* ---------- About ---------- */
+.avr-about2 {
+  display: grid;
+  gap: 48px;
+  padding-top: 96px;
+}
+.avr-about2 > .avr-overline {
+  margin-bottom: -24px;
+}
+.avr-about2__statement {
+  margin: 0;
+  max-width: 24em;
+  font: 700 clamp(26px, 3.7vw, 54px) / 1.14 var(--font-sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.avr-about2__place {
+  color: var(--text-accent);
+}
+.avr-about2__dim {
+  color: var(--text-secondary);
+}
+.avr-chip {
+  display: inline-block;
+  width: 1.7em;
+  height: 0.82em;
+  margin: 0 0.1em;
+  vertical-align: -0.08em;
+  border-radius: var(--radius-pill);
+  background: var(--chip, var(--tint-sea-a)) center / cover;
+}
+.avr-about2__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-default);
+}
+.avr-about2__stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+.avr-about2__stats dd {
+  margin: 0;
+  font: 800 clamp(40px, 6vw, 84px) / 1 var(--font-sans);
+  letter-spacing: -0.045em;
+}
+.avr-about2__stats dt {
+  font: 400 14px var(--font-sans);
+  color: var(--text-secondary);
+}
+
+/* Three tall cards: prints, camera, edit */
+.avr-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.avr-card {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+}
+.avr-card h3 {
+  position: absolute;
+  z-index: 2;
+  left: 9cqw;
+  right: 7cqw;
+  bottom: 9cqw;
+  margin: 0;
+  font: 500 clamp(24px, 9.8cqw, 42px) / 1.12 var(--font-sans);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.avr-card--prints h3 a {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+/* Each print starts in the middle of the pile and slides to its place */
+.avr-print {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  width: 42cqw;
+  padding: 1.5cqw 1.5cqw 7.5cqw;
+  border-radius: 2cqw;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(20, 24, 40, 0.12);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition:
+    transform 0.9s cubic-bezier(0.2, 1.15, 0.35, 1) var(--wait),
+    opacity 0.3s var(--wait);
+}
+.avr-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1cqw;
+  background: var(--gray-100);
+}
+.avr-prints[data-on] .avr-print {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)))
+    rotate(var(--r));
+}
+.avr-print:nth-child(1) {
+  --x: -20cqw;
+  --y: -17cqw;
+  --r: -18deg;
+  --wait: 0s;
+}
+.avr-print:nth-child(2) {
+  --x: 17cqw;
+  --y: -21cqw;
+  --r: 12deg;
+  --wait: 0.08s;
+}
+.avr-print:nth-child(3) {
+  --x: 21cqw;
+  --y: 20cqw;
+  --r: 13deg;
+  --wait: 0.16s;
+}
+.avr-print:nth-child(4) {
+  --x: -19cqw;
+  --y: 18cqw;
+  --r: -11deg;
+  --wait: 0.24s;
+}
+.avr-print:nth-child(5) {
+  --x: 0cqw;
+  --y: 0cqw;
+  --r: 0deg;
+  --wait: 0.32s;
+}
+/* The one under the pointer comes to the front, straight */
+.avr-shell .avr-prints[data-on] .avr-print:is(:hover, :focus-visible) {
+  z-index: 1;
+  opacity: 1;
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.12);
+  transition-duration: 0.4s;
+  transition-delay: 0s;
+}
+
+/* The photo fades into the card at the top, so there's room for the words */
+.avr-card--camera {
+  background: #0c0c0c;
+  color: #fff;
+  scroll-margin-top: 100px;
+}
+.avr-card--camera h3 {
+  top: 9cqw;
+  bottom: auto;
+}
+.avr-card--camera p {
+  position: absolute;
+  z-index: 2;
+  left: 9cqw;
+  top: calc(9cqw + 2.5 * clamp(24px, 9.8cqw, 42px));
+  margin: 0;
+  font: 500 15px/1.4 var(--font-sans);
+  color: rgba(255, 255, 255, 0.72);
+}
+.avr-card--camera img {
+  position: absolute;
+  left: 50%;
+  bottom: 9cqw;
+  width: 154cqw;
+  max-width: none;
+  translate: -51%;
+  mask-image: linear-gradient(transparent, #000 18%);
+}
+/* Fades the reflection into the card */
+.avr-card--camera::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 22cqw;
+  background: linear-gradient(transparent, #0c0c0c 75%);
+}
+
+.avr-card--edit {
+  color: #fff;
+}
+.avr-card--edit h3 {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+.avr-compare {
+  position: absolute;
+  inset: 0;
+  background: var(--after) center / cover;
+}
+.avr-compare[data-peek] {
+  animation: avr-peek 2.6s 0.4s ease-in-out;
+}
+@property --split {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@keyframes avr-peek {
+  30% {
+    --split: 28%;
+  }
+  70% {
+    --split: 72%;
+  }
+}
+.avr-compare__before {
+  position: absolute;
+  inset: 0;
+  background: var(--before) center / cover;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.avr-compare__before[data-mono] {
+  filter: grayscale(1);
+}
+.avr-compare::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+  pointer-events: none;
+}
+.avr-compare__line {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 3px;
+  translate: -50%;
+  background: linear-gradient(#fff 65%, transparent 76%);
+}
+.avr-compare__line svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  translate: -50% -50%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The real control: invisible, over the whole card. Up and down still scrolls the page. */
+.avr-compare input {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.avr-compare:has(input:focus-visible) {
+  outline: 3px solid var(--text-accent);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
+@media (max-width: 760px) {
+  .avr-about2 {
+    gap: 36px;
+    padding-top: 64px;
+  }
+  .avr-about2__stats {
+    gap: 12px;
+  }
+  .avr-about2__stats dd {
+    font-size: 34px;
+  }
+  .avr-cards {
+    grid-template-columns: 1fr;
+  }
+  .avr-card {
+    aspect-ratio: 4 / 5;
+  }
+  .avr-print {
+    top: 38%;
+    width: 37cqw;
+  }
+  .avr-card--camera img {
+    width: 132cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avr-print {
+    transition: none;
+  }
+  .avr-compare[data-peek] {
+    animation: none;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .avr-hero2__scene {
+    animation-duration: 0s;
+    animation-iteration-count: 1;
+    animation-fill-mode: backwards;
+  }
+}

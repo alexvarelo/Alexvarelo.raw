@@ -733,7 +733,10 @@ html:has([data-theme="business"]) body {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding-bottom: 0.04em;
+  /* The tight letter-spacing makes each box narrower than its letter: room at the sides,
+     taken back by the margin, so the mask doesn't cut the S or the W */
+  padding: 0 0.1em 0.04em;
+  margin: 0 -0.1em;
 }
 @keyframes avr-shimmer {
   to {

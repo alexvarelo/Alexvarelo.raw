@@ -62,7 +62,7 @@ const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
 /** Height of the crest at `u` (0–1 across), as a share of the hill's height. */
-function crest(u: number) {
+export function crest(u: number) {
   let sum = 0;
   for (let i = -3; i <= 3; i++) {
     const at = clamp(u + i * 0.012, 0, 1) * (CREST.length - 1);
@@ -193,8 +193,9 @@ export function createMeadow({ back, front, feet, shades, dark }: Options) {
   back.width = front.width = W * dpr;
   back.height = front.height = full * dpr;
 
-  return function draw(time: number) {
+  return function draw(time: number, feetX = feet.x) {
     const t = time / 1000;
+    const standsAt = feetX === feet.x ? feetY : yAt(feetX, feet.depth);
     for (const c of [ctx, ctxFront]) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, back.width, back.height);
@@ -216,7 +217,7 @@ export function createMeadow({ back, front, feet, shades, dark }: Options) {
           );
           const bend =
             b.lean + 0.1 + gust * 0.38 + Math.sin(t * 2.4 + b.phase) * 0.08;
-          const near = b.y > feetY && Math.abs(b.x - feet.x * W) < H * 0.3;
+          const near = b.y > standsAt && Math.abs(b.x - feetX * W) < H * 0.3;
           trace(near ? ctxFront : ctx, b, bend);
         }
         ctx.fill();

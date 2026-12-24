@@ -1,11 +1,4 @@
-/* ---------- Footer scene: Alex taking photos among wind turbines ---------- */
-.ft {
-  position: relative;
-  container-type: inline-size;
-  overflow: hidden;
-  width: 100%;
-  margin-top: 72px;
-}
+/* ---------- Meadow: Alex taking photos among wind turbines (the hero of the home page) ---------- */
 /* Every height is a multiple of --v: it follows the width, within sensible limits */
 .ft-scene {
   --v: clamp(9px, 1cqw, 16px);
@@ -123,8 +116,9 @@
 .ft-alex {
   position: absolute;
   z-index: 3;
-  left: 46.4%;
-  bottom: calc(var(--v) * 10);
+  /* --at and --down follow him when he walks (FooterScene) */
+  left: var(--at, 46.4%);
+  bottom: calc(var(--v) * (10 - 17.4 * var(--down, 0)));
   height: calc(var(--v) * 7.4);
   aspect-ratio: 312 / 1024;
   translate: -50%;
@@ -150,6 +144,34 @@
   width: 100%;
   height: 100%;
 }
+/* The walk cycle: 12 frames in a row, 400px tall, with the figure at 96.6% of the height */
+.ft-walk {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  height: 103.5%;
+  aspect-ratio: 1 / 2;
+  translate: -50%;
+  background: url("/footer/alex-walk.webp") 0 0 / 1200% 100% no-repeat;
+  opacity: 0;
+}
+.ft-alex[data-walking] .ft-walk {
+  opacity: 1;
+}
+.ft-alex[data-walking] img {
+  visibility: hidden;
+}
+.ft-shadow {
+  position: absolute;
+  z-index: 2;
+  left: var(--at, 46.4%);
+  bottom: calc(var(--v) * (9.5 - 17.4 * var(--down, 0)));
+  width: calc(var(--v) * 5.4);
+  height: calc(var(--v) * 1.5);
+  translate: -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(28, 40, 12, 0.7), transparent);
+}
 .ft-flash {
   position: absolute;
   right: 2%;
@@ -173,8 +195,8 @@
 .ft-print {
   position: absolute;
   z-index: 5;
-  left: 52%;
-  bottom: calc(var(--v) * 12.6);
+  left: calc(var(--at, 46.4%) + 5.6%);
+  bottom: calc(var(--v) * (12.6 - 17.4 * var(--down, 0)));
   width: calc(var(--v) * 7);
   padding: calc(var(--v) * 0.4) calc(var(--v) * 0.4) calc(var(--v) * 1.4);
   background: #fffdf7;
@@ -226,87 +248,156 @@
   stroke-linejoin: round;
 }
 
-.ft-info {
-  display: grid;
-  grid-template-columns: 1.9fr 1fr 1fr 1fr;
-  gap: 34px 32px;
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: 0 var(--page-gutter);
-  box-sizing: border-box;
-  color: var(--text-primary);
+/* ---------- Footer: flowers against the sky ---------- */
+.ft {
+  --field: clamp(250px, 25cqw, 400px);
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  margin-top: 40px;
+  color: #12142b;
 }
-.ft-info h2 {
+/* The page itself turns into sky */
+.ft::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    rgba(120, 176, 240, 0),
+    rgba(120, 176, 240, 0.12) 18%,
+    rgba(110, 168, 238, 0.45) 42%,
+    rgba(88, 150, 232, 0.88) 70%,
+    #4f91e4
+  );
+}
+.ft-body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 28px 64px;
+  max-width: var(--content-max);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 72px var(--page-gutter) calc(var(--field) + 4px);
+}
+.ft-lead h2 {
   margin: 0;
-  font-size: clamp(32px, 3.5vw, 50px);
+  max-width: 9.5em;
+  font-size: clamp(36px, 4.6vw, 68px);
   font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.ft-info p {
+.ft-lead p {
   margin: 14px 0 0;
-  max-width: 34ch;
-  font-size: 16px;
-  line-height: 1.5;
-  text-wrap: pretty;
-  color: var(--text-secondary);
+  max-width: 46ch;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.ft-info {
+  display: flex;
+  gap: clamp(28px, 4vw, 64px);
+  padding-top: 6px;
 }
 .ft-info h3 {
-  margin: 4px 0 8px;
+  margin: 0 0 6px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-secondary);
+  opacity: 0.72;
 }
 .ft-info ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
-  font-weight: 600;
-}
-.ft-info li,
-.ft-info a {
-  color: inherit;
-  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .ft-info li {
   padding: 4px 0;
 }
-
-/* Written on the grass */
+.ft-info a {
+  color: inherit;
+  text-decoration: none;
+}
+.avr-shell .ft-info a:is(:hover, :focus-visible) {
+  color: #1f4fb8;
+}
+.ft-info a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+/* Taller than the field: heads can lean and rise over it */
+.ft-flowers {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--field) * 1.2);
+  pointer-events: none;
+}
+/* The very front is grass, out of focus, and the last line is on it */
 .ft-legal {
   position: absolute;
-  z-index: 6;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: auto 0 0;
   margin: 0;
-  padding: 0 var(--page-gutter) 20px;
+  padding: 70px var(--page-gutter) 18px;
   text-align: center;
-  font: 400 13px/1.4 var(--font-sans);
+  font: 500 13px/1.4 var(--font-sans);
   color: #fff;
-  text-shadow: 0 1px 3px rgba(20, 32, 8, 0.85);
+  text-shadow: 0 1px 4px rgba(12, 50, 40, 0.8);
+  background: linear-gradient(transparent, rgba(38, 104, 84, 0.86));
+  pointer-events: none;
+}
+[data-theme="business"] .ft {
+  color: #fff;
+}
+[data-theme="business"] .ft::before {
+  background: linear-gradient(
+    rgba(20, 44, 96, 0),
+    rgba(20, 44, 96, 0.35) 25%,
+    #17346d 65%,
+    #24539c
+  );
+}
+[data-theme="business"] .ft-flowers {
+  filter: brightness(0.72) saturate(0.95);
+}
+[data-theme="business"] .avr-shell .ft-info a:is(:hover, :focus-visible),
+[data-theme="business"].avr-shell .ft-info a:is(:hover, :focus-visible) {
+  color: #a9cbff;
 }
 
 [data-theme="business"] :is(.ft-turbine, .ft-pine) {
   filter: brightness(0.62) saturate(0.85);
 }
-[data-theme="business"] .ft-alex img {
+[data-theme="business"] :is(.ft-alex img, .ft-walk) {
   filter: brightness(0.82);
 }
 
 /* Phones see the middle of the hill, so everything gathers there */
 @media (max-width: 700px) {
-  .ft-info {
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 28px 14px;
+  .ft-body {
+    grid-template-columns: 1fr;
+    padding-top: 48px;
   }
-  .ft-info__lead {
-    grid-column: 1 / -1;
+  .ft-info {
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .ft-info ul {
+    font-size: 16px;
   }
   .ft-info li {
     padding: 7px 0;
+  }
+  .ft-shadow {
+    bottom: calc(var(--v) * 9.6);
   }
   /* The sky is full of pines here: the hint goes on the grass, beside him */
   .ft-hint {
