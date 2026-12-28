@@ -87,10 +87,9 @@ const COPY = {
     footerHint: ["Click me", "for a photo"],
     footerAgain: ["Another one?", "Click again"],
     footerInfo: {
-      title: "Never without my camera",
-      text: "Streets, trips and whatever turns up along the way.",
       explore: "Explore",
       follow: "Follow me",
+      text: "Streets, trips and whatever turns up along the way.",
       camera: "My camera",
     },
     footerOpen: "See this photo",
@@ -190,10 +189,9 @@ const COPY = {
     footerHint: ["Haz clic en mí", "para una foto"],
     footerAgain: ["¿Otra?", "Haz clic otra vez"],
     footerInfo: {
-      title: "Siempre con la cámara encima",
-      text: "Calle, viajes y lo que me encuentre por el camino.",
       explore: "Explora",
       follow: "Sígueme",
+      text: "Calle, viajes y lo que me encuentre por el camino.",
       camera: "Mi cámara",
     },
     footerOpen: "Ver esta foto",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { FlowerScene } from "@/components/footer/FlowerScene";
+import { HillScene } from "@/components/footer/HillScene";
 
 const SOCIAL = [
   { label: "Instagram", href: "https://www.instagram.com/alexvarelo.raw" },
@@ -20,12 +20,14 @@ export function SiteFooter() {
     <footer className="ft">
       <div className="ft-body">
         <div className="ft-lead">
-          <h2>{t.footerInfo.title}</h2>
+          <Link href="/" className="ft-name">
+            Alexvarelo.raw
+          </Link>
           <p>{t.footerInfo.text}</p>
         </div>
         <div className="ft-info">
-          <div>
-            <h3>{t.footerInfo.explore}</h3>
+          <nav aria-label={t.footerInfo.explore}>
+            <h2>{t.footerInfo.explore}</h2>
             <ul>
               {pages.map((p) => (
                 <li key={p.href}>
@@ -33,9 +35,9 @@ export function SiteFooter() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
           <div>
-            <h3>{t.footerInfo.follow}</h3>
+            <h2>{t.footerInfo.follow}</h2>
             <ul>
               {SOCIAL.map((l) => (
                 <li key={l.label}>
@@ -47,19 +49,19 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <h3>{t.footerInfo.camera}</h3>
+            <h2>{t.footerInfo.camera}</h2>
             <ul>
               <li>
                 <Link href="/#camera">Fujifilm X&#8209;S10</Link>
               </li>
             </ul>
           </div>
+          <p className="ft-legal">
+            © {new Date().getFullYear()} Alexvarelo. {t.footer}
+          </p>
         </div>
       </div>
-      <FlowerScene />
-      <p className="ft-legal">
-        © {new Date().getFullYear()} Alexvarelo · {t.footer}
-      </p>
+      <HillScene />
     </footer>
   );
 }
